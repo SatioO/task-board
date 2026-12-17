@@ -42,9 +42,9 @@ header { display: flex; align-items: baseline; justify-content: space-between; }
 h1 { margin: 0; font-size: 28px; }
 header p, .empty { color: var(--muted); }
 
-.task-form { display: flex; gap: 8px; margin: 16px 0; }
+.task-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .task-form input {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -52,6 +52,7 @@ header p, .empty { color: var(--muted); }
   background: var(--surface);
   color: var(--text);
 }
+.task-form input[type='date'] { flex: none; }
 .task-form button {
   padding: 10px 20px;
   border: 0;
@@ -84,6 +85,8 @@ header p, .empty { color: var(--muted); }
   background: var(--surface);
 }
 .task label { display: flex; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.due { margin: 2px 0 0 30px; color: var(--muted); font-size: 14px; }
+.due strong { margin-left: 8px; color: var(--danger); }
 .task button { border: 0; background: transparent; color: var(--danger); }
 .task.completed span { color: var(--muted); text-decoration: line-through; }
 

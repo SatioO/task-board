@@ -6,7 +6,9 @@ const STORAGE_KEY = 'task-board.tasks';
 function loadTasks() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
+    if (!Array.isArray(saved)) return [];
+    // Tasks saved by older versions have no due date.
+    return saved.map((task) => ({ dueDate: null, ...task }));
   } catch {
     return [];
   }
@@ -21,7 +23,7 @@ export function useTasks() {
 
   return {
     tasks,
-    add: (title) => setTasks((current) => addTask(current, title)),
+    add: (title, dueDate) => setTasks((current) => addTask(current, title, dueDate)),
     toggle: (id) => setTasks((current) => toggleTask(current, id)),
     remove: (id) => setTasks((current) => deleteTask(current, id)),
   };
