@@ -1,9 +1,26 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App.jsx';
 
-beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+let osDark;
+let osListeners;
+
+beforeEach(() => {
+  localStorage.clear();
+  osDark = false;
+  osListeners = [];
+  window.matchMedia = vi.fn(() => ({
+    get matches() {
+      return osDark;
+    },
+    addEventListener: (_, fn) => osListeners.push(fn),
+    removeEventListener: () => {},
+  }));
+});
+afterEach(() => {
+  cleanup();
+  delete document.documentElement.dataset.theme;
+});
 
 function add(title) {
   fireEvent.change(screen.getByLabelText('New task'), { target: { value: title } });
@@ -54,4 +71,64 @@ test('keeps tasks after a reload', () => {
   unmount();
   render(<App />);
   expect(screen.getByText('Write docs')).toBeTruthy();
+});
+
+const theme = () => document.documentElement.dataset.theme;
+const toggle = (to) => fireEvent.click(screen.getByRole('button', { name: `Switch to ${to} theme` }));
+
+test('starts light when the OS has no dark preference', () => {
+  render(<App />);
+  expect(theme()).toBe('light');
+});
+
+test('starts dark when the OS prefers dark', () => {
+  osDark = true;
+  render(<App />);
+  expect(theme()).toBe('dark');
+});
+
+test('starts light when the OS preference is unavailable', () => {
+  window.matchMedia = undefined;
+  render(<App />);
+  expect(theme()).toBe('light');
+});
+
+test('switches between light and dark', () => {
+  render(<App />);
+  toggle('dark');
+  expect(theme()).toBe('dark');
+  toggle('light');
+  expect(theme()).toBe('light');
+});
+
+test('keeps the chosen theme after a reload', () => {
+  const { unmount } = render(<App />);
+  toggle('dark');
+  unmount();
+  render(<App />);
+  expect(theme()).toBe('dark');
+});
+
+test('a saved choice beats the OS setting', () => {
+  localStorage.setItem('task-board.theme', 'light');
+  osDark = true;
+  render(<App />);
+  expect(theme()).toBe('light');
+});
+
+test('ignores a bad saved value', () => {
+  localStorage.setItem('task-board.theme', 'purple');
+  osDark = true;
+  render(<App />);
+  expect(theme()).toBe('dark');
+});
+
+test('ignores OS changes while the app is open', () => {
+  const { unmount } = render(<App />);
+  osDark = true;
+  osListeners.forEach((fn) => fn());
+  expect(theme()).toBe('light');
+  unmount();
+  render(<App />);
+  expect(theme()).toBe('dark');
 });

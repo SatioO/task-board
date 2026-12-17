@@ -1,9 +1,35 @@
 * { box-sizing: border-box; }
 
+:root {
+  color-scheme: light;
+  --bg: #f3f5f4;
+  --surface: #ffffff;
+  --text: #1c2522;
+  --muted: #5b6763;
+  --border: #b9c3bf;
+  --border-soft: #d9dfdc;
+  --accent: #17614a;
+  --accent-text: #ffffff;
+  --pressed: #dcebe5;
+  --danger: #a3342b;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121917;
+  --surface: #1c2522;
+  --text: #e6ece9;
+  --muted: #a3b0ab;
+  --border: #4a5753;
+  --border-soft: #34413d;
+  --pressed: #24503f;
+  --danger: #ff9a90;
+}
+
 body {
   margin: 0;
-  background: #f3f5f4;
-  color: #1c2522;
+  background: var(--bg);
+  color: var(--text);
   font: 16px/1.5 system-ui, sans-serif;
 }
 
@@ -14,34 +40,36 @@ button { cursor: pointer; }
 
 header { display: flex; align-items: baseline; justify-content: space-between; }
 h1 { margin: 0; font-size: 28px; }
-header p, .empty { color: #5b6763; }
+header p, .empty { color: var(--muted); }
 
 .task-form { display: flex; gap: 8px; margin: 16px 0; }
 .task-form input {
   flex: 1;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #b9c3bf;
+  border: 1px solid var(--border);
   border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
 }
 .task-form button {
   padding: 10px 20px;
   border: 0;
   border-radius: 6px;
-  background: #17614a;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .filters { display: flex; gap: 8px; margin-bottom: 16px; }
 .filters button {
   padding: 4px 12px;
-  border: 1px solid #b9c3bf;
+  border: 1px solid var(--border);
   border-radius: 6px;
   background: transparent;
   color: inherit;
   text-transform: capitalize;
 }
-.filters button[aria-pressed='true'] { border-color: #17614a; background: #dcebe5; }
+.filters button[aria-pressed='true'] { border-color: var(--accent); background: var(--pressed); }
 
 .task-list { margin: 0; padding: 0; list-style: none; }
 .task {
@@ -51,10 +79,18 @@ header p, .empty { color: #5b6763; }
   gap: 12px;
   margin-bottom: 8px;
   padding: 12px;
-  border: 1px solid #d9dfdc;
+  border: 1px solid var(--border-soft);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
 }
 .task label { display: flex; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
-.task button { border: 0; background: transparent; color: #a3342b; }
-.task.completed span { color: #5b6763; text-decoration: line-through; }
+.task button { border: 0; background: transparent; color: var(--danger); }
+.task.completed span { color: var(--muted); text-decoration: line-through; }
+
+.theme-toggle {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+}
